@@ -1,0 +1,249 @@
+#include <iostream>
+#include <fstream>
+#include <cstring>
+#pragma warning(disable:4996)
+
+using namespace std;
+
+class Book {
+private:
+    char* author;
+    char* title;
+    size_t pages;
+    char id[10];
+    static size_t counter;
+    static size_t maxBooks;
+
+public:
+    Book() : author(nullptr), title(nullptr), pages(0) {
+        strcpy(id, "");
+    }
+
+    Book(const char* a, const char* t, size_t p) {
+        if (maxBooks == 0) {
+            author = nullptr;
+            title = nullptr;
+            pages = 0;
+            strcpy(id, "");
+            return;
+        }
+        author = new char[strlen(a) + 1];
+        strcpy(author, a);
+
+        title = new char[strlen(t) + 1];
+        strcpy(title, t);
+
+        pages = p;
+        sprintf(id, "b-is-%04d", ++counter);
+        maxBooks--;
+    }
+
+    Book(const Book& other) {
+        if (maxBooks == 0) {
+            author = nullptr;
+            title = nullptr;
+            pages = 0;
+            strcpy(id, "");
+            return;
+        }
+        author = new char[strlen(other.author) + 1];
+        strcpy(author, other.author);
+
+        title = new char[strlen(other.title) + 1];
+        strcpy(title, other.title);
+
+        pages = other.pages;
+        sprintf(id, "b-is-%04d", ++counter);
+        maxBooks--;
+    }
+
+    Book& operator=(const Book& other) {
+        if (this != &other) {
+            delete[] author;
+            delete[] title;
+
+            author = new char[strlen(other.author) + 1];
+            strcpy(author, other.author);
+
+            title = new char[strlen(other.title) + 1];
+            strcpy(title, other.title);
+
+            pages = other.pages;
+            strcpy(id, other.id);
+        }
+        return *this;
+    }
+
+    const char* getAuthor() const { return author; }
+    const char* getTitle() const { return title; }
+    size_t getPages() const { return pages; }
+    const char* getID() const { return id; }
+
+    ~Book() {
+        delete[] author;
+        delete[] title;
+        maxBooks++;
+    }
+};
+
+size_t Book::counter = 0;
+size_t Book::maxBooks = 500;
+
+class Shelf {
+private:
+    size_t maxPages;
+    size_t booksCounter;
+    size_t booksCapacity;
+    Book* books;
+
+public:
+    Shelf() : maxPages(0), booksCounter(0), booksCapacity(10), books(new Book[10]) {}
+
+    Shelf(size_t maxP) : maxPages(maxP), booksCounter(0), booksCapacity(10), books(new Book[10]) {}
+
+    Shelf(const Shelf& other) : maxPages(other.maxPages), booksCounter(other.booksCounter), booksCapacity(other.booksCapacity) {
+        books = new Book[booksCapacity];
+        for (size_t i = 0; i < booksCounter; i++) {
+            books[i] = other.books[i];
+        }
+    }
+
+    Shelf& operator=(const Shelf& other) {
+        if (this != &other) {
+            delete[] books;
+            maxPages = other.maxPages;
+            booksCounter = other.booksCounter;
+            booksCapacity = other.booksCapacity;
+            books = new Book[booksCapacity];
+            for (size_t i = 0; i < booksCounter; i++) {
+                books[i] = other.books[i];
+            }
+        }
+        return *this;
+    }
+
+    bool addBook(const Book& book) {
+        if (book.getPages() > maxPages) {
+            cout << "The book cannot be added, because it exceeds the pages limit of the shelf!" << endl;
+            return false;
+        }
+
+        if (booksCounter >= booksCapacity) {
+            booksCapacity *= 2;
+            Book* newBooks = new Book[booksCapacity];
+            for (size_t i = 0; i < booksCounter; i++) {
+                newBooks[i] = books[i];
+            }
+            delete[] books;
+            books = newBooks;
+        }
+
+        books[booksCounter++] = book;
+        maxPages -= book.getPages();
+        return true;
+    }
+    void decreaseBookCounter() {
+        booksCounter--;
+    }
+    void decreasePages(size_t pages) {
+        maxPages += pages;
+    }
+    size_t getBooksCounter() const { return booksCounter; }
+     Book* getBooks() const { return books; }
+    size_t pagesLeft() const { return maxPages; }
+
+    void printBooks() const {
+        for (size_t i = 0; i < booksCounter; i++) {
+            cout << "Author: " << books[i].getAuthor()
+                << " | Title: " << books[i].getTitle()
+                << " | Pages: " << books[i].getPages() << endl;
+        }
+    }
+
+    ~Shelf() {
+        delete[] books;
+    }
+};
+
+class BookShelf {
+private:
+    Shelf* shelves;
+    size_t shelfCount;
+
+public:
+    BookShelf(size_t sh, size_t maxP) : shelfCount(sh) {
+        shelves = new Shelf[shelfCount];
+        for (size_t i = 0; i < shelfCount; i++) {
+            shelves[i] = Shelf(maxP);
+        }
+    }
+
+    ~BookShelf() {
+        delete[] shelves;
+    }
+
+    bool addBook(const Book& b) {
+        for (size_t i = 0; i < shelfCount; i++) {
+            if (shelves[i].pagesLeft() >= b.getPages()) {
+                return shelves[i].addBook(b);
+            }
+        }
+        cout << "No shelf has enough space for this book!" << endl;
+        return false;
+    }
+
+    Book getBook(const char* title) {
+        for (size_t i = 0; i < shelfCount; i++) {
+            for (size_t j = 0; j < shelves[i].getBooksCounter(); j++) {
+                if (strcmp(shelves[i].getBooks()[j].getTitle(), title) == 0) {
+                    return shelves[i].getBooks()[j];
+                }
+            }
+        }
+        cout << "No book available!";
+    }
+    bool deleteBookByTitle(const char* title) {
+        for (size_t i = 0; i < shelfCount; i++) {
+            Shelf& shelf = shelves[i];
+
+            for (size_t j = 0; j < shelf.getBooksCounter(); j++) {
+                if (strcmp(shelf.getBooks()[j].getTitle(), title) == 0) {
+
+                    Book* books = shelf.getBooks();
+                    size_t pages = books[j].getPages();  // Запазваш броя страници
+
+                    // Преместваш останалите наляво
+                    for (size_t k = j; k < shelf.getBooksCounter() - 1; k++) {
+                        books[k] = books[k + 1];
+                    }
+
+                    shelf.decreaseBookCounter();  // Намаляваш брояча след преместване
+                    shelf.decreasePages(pages);  // Връщаш страниците
+
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+
+    void printBooks() const {
+        for (size_t i = 0; i < shelfCount; i++) {
+            cout << "Shelf " << i + 1 << ":" << endl;
+            shelves[i].printBooks();
+            cout << "---------------------------" << endl;
+        }
+    }
+};
+
+int main() {
+    Book b("Aaaaaaaaa", "Bbbbb", 280);
+    Book b1("Ccccccccccccccccc", "Ddd", 100);
+
+    BookShelf bs(3, 1000);
+    bs.addBook(b);
+    bs.addBook(b1);
+    bs.printBooks();
+    return 0;
+}

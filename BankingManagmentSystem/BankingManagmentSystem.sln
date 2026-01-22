@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.7.34202.233
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "BankingManagmentSystem", "BankingManagmentSystem\BankingManagmentSystem.vcxproj", "{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Debug|x64.ActiveCfg = Debug|x64
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Debug|x64.Build.0 = Debug|x64
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Debug|x86.ActiveCfg = Debug|Win32
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Debug|x86.Build.0 = Debug|Win32
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Release|x64.ActiveCfg = Release|x64
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Release|x64.Build.0 = Release|x64
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Release|x86.ActiveCfg = Release|Win32
+		{E21CE169-ADA2-4FB2-8A98-D3EA87424C4C}.Release|x86.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {A3CECEBF-3546-498B-B6C7-C2F443272708}
+	EndGlobalSection
+EndGlobal

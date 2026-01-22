@@ -1,0 +1,6 @@
+﻿  Directory.cpp
+  main.cpp
+  Generating Code...
+C:\Users\Darin\Desktop\Програмиране\ООП\File System\File System\Directory.cpp(109): warning C4715: 'Directory::operator+': not all control paths return a value
+C:\Users\Darin\Desktop\Програмиране\ООП\File System\File System\Directory.cpp(78): warning C4715: 'Directory::operator+': not all control paths return a value
+  File System.vcxproj -> C:\Users\Darin\Desktop\Програмиране\ООП\File System\x64\Debug\File System.exe
